@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>生态瓶模拟器 | 10升缸 | 无提示简洁版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #cae3da 0%, #9fc7bc 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Comic Neue', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .lab-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #ecf7f0;
+            border-radius: 56px;
+            box-shadow: 0 25px 40px rgba(0, 20, 10, 0.35);
+            overflow: hidden;
+        }
+
+        .flex-main {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .control-panel {
+            flex: 0 0 300px;
+            background: #fffaf0;
+            padding: 22px 18px;
+            border-right: 2px solid #c0ddcf;
+        }
+
+        .aquarium-panel {
+            flex: 1;
+            background: #d9f0ec;
+            background-image: radial-gradient(circle at 15% 40%, rgba(70, 150, 130, 0.1) 2.2%, transparent 2.5%);
+            background-size: 28px 28px;
+            padding: 22px 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card {
+            background: rgba(255, 255, 248, 0.95);
+            border-radius: 32px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 14px rgba(0, 20, 10, 0.08);
+        }
+
+        .card h3 {
+            margin: 0 0 14px 0;
+            font-size: 1.45rem;
+            color: #1f6e5c;
+            border-left: 7px solid #5cb85c;
+            padding-left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bio-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 8px 14px;
+            margin: 10px 0;
+            border-radius: 50px;
+            border: 1px solid #cce3da;
+        }
+
+        .bio-name {
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-group button {
+            background: #e2f0ea;
+            border: none;
+            font-weight: bold;
+            width: 34px;
+            height: 34px;
+            border-radius: 40px;
+            margin: 0 3px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.07s linear;
+        }
+
+        .btn-group button:active {
+            transform: scale(0.94);
+        }
+
+        .active-select {
+            background: #ffaa44;
+            color: white;
+            box-shadow: 0 0 0 2px #f39c12;
+        }
+
+        .tank {
+            background: linear-gradient(145deg, #4ab8a8, #328c7a);
+            border-radius: 56px;
+            padding: 20px;
+            min-height: 340px;
+            box-shadow: inset 0 0 0 3px #e1fff5, 0 10px 18px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            position: relative;
+            transition: background 0.1s;
+        }
+
+        .tank:active {
+            transform: scale(0.99);
+        }
+
+        .species-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            justify-content: flex-start;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .species-card {
+            background: rgba(255, 251, 225, 0.95);
+            border-radius: 48px;
+            padding: 10px 16px;
+            min-width: 115px;
+            text-align: center;
+            backdrop-filter: blur(3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .species-emoji {
+            font-size: 2.2rem;
+        }
+
+        .species-count {
+            font-weight: bold;
+            font-size: 1.7rem;
+            margin: 6px 0;
+        }
+
+        .count-control {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 6px;
+        }
+
+        .count-control button {
+            width: 38px;
+            height: 38px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-radius: 50%;
+            border: none;
+            background: #f3cca3;
+            cursor: pointer;
+        }
+
+        .health-area {
+            background: #fef8e7;
+            border-radius: 40px;
+            padding: 20px 25px;
+            margin: 20px 0 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .health-meter {
+            background: #ddd9ce;
+            border-radius: 60px;
+            height: 32px;
+            width: 240px;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #5cb85c, #2c9c5c);
+            border-radius: 60px;
+            transition: width 0.2s;
+        }
+
+        .start-btn {
+            background: #4caf50;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            margin: 20px 0 16px 0;
+            transition: 0.1s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .start-btn:active {
+            transform: scale(0.97);
+        }
+        .start-btn.running {
+            background: #ff9800;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .survival-box {
+            background: #e0f0ea;
+            border-radius: 40px;
+            padding: 14px 20px;
+            margin-top: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .survival-box span {
+            font-size: 1.8rem;
+            color: #2c6a5c;
+        }
+
+        .algae-note {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 12px;
+            color: #2c6a5c;
+            background: #e5f2ed;
+            padding: 5px 10px;
+            border-radius: 30px;
+            display: inline-block;
+            width: auto;
+            align-self: center;
+        }
+
+        footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 12px;
+            color: #2c6a5c;
+        }
+
+        .tip-message {
+            background: #faefcf;
+            padding: 10px 12px;
+            border-radius: 28px;
+            font-weight: 500;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #ab6f2c;
+            border-left: 5px solid #ffb347;
+        }
+
+        .water-mark {
+            position: absolute;
+            bottom: 12px;
+            right: 18px;
+            font-size: 0.7rem;
+            color: #f0ffe8cc;
+            pointer-events: none;
+        }
+
+        @media (max-width: 850px) {
+            .flex-main {
+                flex-direction: column;
+            }
+            .control-panel {
+                flex: auto;
+                width: 100%;
+                border-right: none;
+                border-bottom: 3px solid #cce3da;
+            }
+            .aquarium-panel {
+                width: 100%;
+            }
+            .health-meter {
+                width: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="lab-container">
+    <div class="flex-main">
+        <div class="control-panel">
+            <div class="card">
+                <h3>🌿 系统控制</h3>
+                <div id="bio-list-container"></div>
+                <div class="tip-message" style="margin-top: 14px;">
+                    💡 点击「选择」→ 再点右侧水族箱添加生物<br>
+                    ➕ 或用 +/- 直接调整数量
+                </div>
+            </div>
+            <div class="card">
+                <h3>🌍 环境说明</h3>
+                <div class="env-control">
+                    <div class="env-item">
+                        <span>💡 光照：适宜（中光）</span>
+                    </div>
+                    <div class="env-item">
+                        <span>🌡️ 水温：适宜（22℃）</span>
+                    </div>
+                    <div class="env-item">
+                        <label>📌 当前选中生物：</label>
+                        <span id="selected-bio-name" style="background:#f3e0b0; padding:5px 14px; border-radius:40px;">❌ 未选中</span>
+                    </div>
+                </div>
+            </div>
+            <!-- 提示框已移除 -->
+        </div>
+
+        <div class="aquarium-panel">
+            <div class="tank" id="aquarium-tank">
+                <div class="species-grid" id="species-display"></div>
+                <div class="water-mark">🐠 点击水族箱 → 添加【已选生物】</div>
+            </div>
+
+            <div class="health-area">
+                <div style="font-weight:bold; font-size:1.4rem;">🏥 生态瓶健康度</div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="health-meter"><div class="health-fill" id="health-fill"></div></div>
+                    <span id="health-percent" style="font-size: 2rem; font-weight: 800;">0%</span>
+                </div>
+            </div>
+
+            <button id="start-evaluate-btn" class="start-btn">▶ 开始评估生态 (2秒)</button>
+
+            <div class="survival-box">
+                🌿 预估可维持 &nbsp;<span id="survival-days">0</span>
+            </div>
+            <div class="algae-note">
+                🌿 背景：少量丝状和浮游藻类，可作为金鱼食物
+            </div>
+            <footer>🎓 10升密闭缸 | 小金鱼 (5-6cm) | 健康度越高，生态越持久</footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== 固定环境参数 ====================
+    const lightLevel = "medium";   // 固定中光
+    const waterTemp = 22;          // 固定22℃
+    
+    // ==================== 植物参数 ====================
+    const plants = [
+        { 
+            id: "waterHyacinth", name: "水葫芦", emoji: "🌿", 
+            baseO2Prod: 0.062, baseRespiration: 0.018,
+            lightFactor: (light) => light === "weak" ? 0.35 : (light === "medium" ? 1.0 : 1.4),
+            tempFactor: (temp) => {
+                if (temp < 10) return Math.max(0.02, 0.02 + (temp - 0) * 0.002);
+                if (temp < 28) return 0.3 + (temp - 10) / 18 * 0.7;
+                if (temp <= 32) return Math.max(0.5, 1.0 - (temp - 28) * 0.1);
+                return 0.5;
+            }
+        },
+        { 
+            id: "hornwort", name: "金鱼藻", emoji: "🌱", 
+            baseO2Prod: 0.065, baseRespiration: 0.018,
+            lightFactor: (light) => light === "weak" ? 0.7 : (light === "medium" ? 1.0 : 1.2),
+            tempFactor: (temp) => {
+                if (temp < 4) return 0.1;
+                if (temp < 20) return 0.2 + (temp - 4) / 16 * 0.8;
+                if (temp <= 28) return 1.0;
+                return Math.max(0.6, 1.0 - (temp - 28) * 0.08);
+            }
+        },
+        { 
+            id: "southPondweed", name: "南极杉水草", emoji: "🌾", 
+            baseO2Prod: 0.058, baseRespiration: 0.018,
+            lightFactor: (light) => light === "weak" ? 0.5 : (light === "medium" ? 1.0 : 1.3),
+            tempFactor: (temp) => {
+                if (temp < 5) return 0.08;
+                if (temp < 22) return 0.15 + (temp - 5) / 17 * 0.85;
+                if (temp <= 28) return 1.0;
+                return Math.max(0.55, 1.0 - (temp - 28) * 0.09);
+            }
+        }
+    ];
+    
+    const animalBase = [
+        { id: "appleSnail", name: "苹果螺", emoji: "🐌", type: "animal", baseO2Consume: 0.045 },
+        { id: "blackShrimp", name: "黑壳虾", emoji: "🦐", type: "animal", baseO2Consume: 0.040 },
+        { id: "goldfish", name: "小金鱼", emoji: "🐠", type: "animal", baseO2Consume: 0.28 }
+    ];
+    
+    let counts = {};
+    let allSpecies = [...plants, ...animalBase];
+    allSpecies.forEach(sp => { counts[sp.id] = 0; });
+    
+    let displayOxygen = 50.0;
+    let displayCO2 = 50.0;
+    let isStableRunning = false;
+    let stableInterval = null;
+    let targetOxygen = 50.0;
+    let currentSelectedBioId = null;
+    
+    function getRespTempFactor() {
+        return 1.0;
+    }
+    
+    function getFishO2Consumption(fishCount) {
+        if (fishCount === 0) return 0;
+        let base = 0.28;
+        let total = 0;
+        for (let i = 1; i <= fishCount; i++) {
+            let factor = 1.0;
+            if (i === 2) factor = 1.25;
+            else if (i === 3) factor = 1.5;
+            else if (i === 4) factor = 1.8;
+            else if (i >= 5) factor = 2.1;
+            total += base * factor;
+        }
+        return total;
+    }
+    
+    function calculateNetO2Rate() {
+        let grossPhoto = 0, plantResp = 0, animalResp = 0;
+        const respTemp = getRespTempFactor();
+        plants.forEach(p => {
+            let n = counts[p.id] || 0;
+            if (n === 0) return;
+            let lightF = p.lightFactor(lightLevel);
+            let tempPhoto = p.tempFactor(waterTemp);
+            grossPhoto += n * p.baseO2Prod * lightF * tempPhoto;
+            plantResp += n * p.baseRespiration * respTemp;
+        });
+        let snailCnt = counts["appleSnail"] || 0;
+        let shrimpCnt = counts["blackShrimp"] || 0;
+        let fishCnt = counts["goldfish"] || 0;
+        animalResp += snailCnt * 0.045 * respTemp;
+        animalResp += shrimpCnt * 0.040 * respTemp;
+        animalResp += getFishO2Consumption(fishCnt) * respTemp;
+        let net = grossPhoto - plantResp - animalResp;
+        return Math.min(0.6, Math.max(-0.6, net));
+    }
+    
+    function stepGas(dtSec) {
+        let net = calculateNetO2Rate();
+        let delta = net * dtSec;
+        let newO2 = displayOxygen + delta;
+        if (newO2 < 0) newO2 = 0;
+        if (newO2 > 100) newO2 = 100;
+        displayOxygen = newO2;
+        displayCO2 = 100 - displayOxygen;
+    }
+    
+    function computeHealthPercent(oxygenVal) {
+        let totalPlants = plants.reduce((s,p)=>s+counts[p.id],0);
+        let snail = counts["appleSnail"] || 0;
+        let shrimp = counts["blackShrimp"] || 0;
+        let fish = counts["goldfish"] || 0;
+        let totalAnimals = snail + shrimp + fish;
+        let total = totalPlants + totalAnimals;
+        if (total === 0) return 0;
+        
+        // 氧气得分
+        let oxygenScore = 100;
+        if (oxygenVal < 20) oxygenScore = Math.max(0, 40 + (oxygenVal / 20) * 10);
+        else if (oxygenVal > 80) oxygenScore = Math.max(0, 40 - (oxygenVal - 80) * 2);
+        else oxygenScore = 100 - Math.abs(oxygenVal - 50) * 0.8;
+        
+        // 多样性得分
+        let diversity = 100;
+        if (totalPlants === 0 && totalAnimals > 0) diversity = 20;
+        else if (totalAnimals === 0 && totalPlants > 0) diversity = 85;
+        else {
+            if (totalPlants > 0 && totalAnimals > 0) {
+                let ratio = totalAnimals / totalPlants;
+                if (ratio > 2.5) diversity -= 25;
+                else if (ratio > 1.5) diversity -= 12;
+            }
+        }
+        
+        // 植物不足惩罚（<4株）
+        let plantDeficitPenalty = 0;
+        if (totalPlants < 4) {
+            plantDeficitPenalty = (4 - totalPlants) * 5;
+        }
+        
+        // 植物过量惩罚（>15株，每多1株扣1分，无上限）
+        let plantExcessPenalty = 0;
+        if (totalPlants > 15) {
+            plantExcessPenalty = (totalPlants - 15) * 1;
+        }
+        
+        // 鱼植平衡惩罚：1条鱼至少需要4株植物
+        let fishPlantPenalty = 0;
+        let requiredPlants = fish * 4;
+        if (totalPlants < requiredPlants && fish > 0) {
+            let shortage = requiredPlants - totalPlants;
+            fishPlantPenalty = shortage * 10;
+            if (shortage >= 4) fishPlantPenalty += 20;
+        }
+        
+        // 光照得分
+        let lightScore = 100;
+        let plantCount = 0;
+        let avgLightResp = 0;
+        plants.forEach(p => {
+            let n = counts[p.id] || 0;
+            if (n > 0) {
+                plantCount += n;
+                avgLightResp += n * p.lightFactor(lightLevel);
+            }
+        });
+        if (plantCount > 0) {
+            let avg = avgLightResp / plantCount;
+            if (avg < 0.5) lightScore = 65;
+            else if (avg < 0.7) lightScore = 85;
+        }
+        
+        let tempFactor = 1.0;
+        
+        // 鱼类过载惩罚
+        let fishPenalty = 0;
+        if (fish >= 3) fishPenalty = 20 + (fish-3) * 8;
+        
+        // 分解者过载惩罚
+        let decomposerPenalty = 0;
+        let decomposerTotal = snail + shrimp;
+        if (decomposerTotal > 3) {
+            decomposerPenalty = Math.min(20, (decomposerTotal-3) * 4);
+        }
+        
+        // 动物负载惩罚（只针对动物）
+        let animalLoadPenalty = 0;
+        if (totalAnimals > 6) {
+            animalLoadPenalty = (totalAnimals - 6) * 2;
+            if (animalLoadPenalty > 15) animalLoadPenalty = 15;
+        }
+        
+        // 有鱼但无分解者（螺和虾均为0）直接扣30分
+        let noDecomposerPenalty = 0;
+        if (fish > 0 && snail === 0 && shrimp === 0) {
+            noDecomposerPenalty = 30;
+        }
+        
+        let preliminary = oxygenScore * 0.4 + diversity * 0.35 + lightScore * 0.25;
+        let final = (preliminary * tempFactor) - fishPenalty - decomposerPenalty - animalLoadPenalty 
+                    - plantDeficitPenalty - plantExcessPenalty - fishPlantPenalty - noDecomposerPenalty;
+        final = Math.min(100, Math.max(0, final));
+        if (oxygenVal < 20) final = Math.min(final, 20);
+        if (oxygenVal < 15) final = Math.min(final, 8);
+        return Math.floor(final);
+    }
+    
+    function getSurvivalDaysText(health) {
+        if (health >= 90) return "长期维持";
+        if (health >= 70) return "21-40 天";
+        if (health >= 50) return "13-20 天";
+        if (health >= 30) return "7-12 天";
+        if (health >= 20) return "5-6 天";
+        if (health >= 10) return "3-4 天";
+        return "1-2 天";
+    }
+    
+    function computeEquilibriumO2() {
+        let grossPhoto = 0, plantResp = 0, animalResp = 0;
+        const respTemp = getRespTempFactor();
+        plants.forEach(p => {
+            let n = counts[p.id] || 0;
+            if (n === 0) return;
+            let lightF = p.lightFactor(lightLevel);
+            let tempPhoto = p.tempFactor(waterTemp);
+            grossPhoto += n * p.baseO2Prod * lightF * tempPhoto;
+            plantResp += n * p.baseRespiration * respTemp;
+        });
+        let snail = counts["appleSnail"] || 0;
+        let shrimp = counts["blackShrimp"] || 0;
+        let fish = counts["goldfish"] || 0;
+        animalResp += snail * 0.045 * respTemp;
+        animalResp += shrimp * 0.040 * respTemp;
+        animalResp += getFishO2Consumption(fish) * respTemp;
+        let netPotential = grossPhoto - plantResp - animalResp;
+        let clamped = Math.min(0.45, Math.max(-0.45, netPotential));
+        let target = 50 + clamped * 25;
+        return Math.min(80, Math.max(20, target));
+    }
+    
+    function refreshUI() {
+        const container = document.getElementById("species-display");
+        if (container) {
+            container.innerHTML = "";
+            allSpecies.forEach(sp => {
+                let num = counts[sp.id];
+                let cardDiv = document.createElement("div");
+                cardDiv.className = "species-card";
+                cardDiv.innerHTML = `
+                    <div class="species-emoji">${sp.emoji}</div>
+                    <div class="species-name">${sp.name}</div>
+                    <div class="species-count">${num}</div>
+                    <div class="count-control">
+                        <button class="dec-card" data-id="${sp.id}">-</button>
+                        <button class="inc-card" data-id="${sp.id}">+</button>
+                    </div>
+                `;
+                container.appendChild(cardDiv);
+            });
+            document.querySelectorAll(".dec-card").forEach(btn => btn.addEventListener("click", (e) => { let id = btn.getAttribute("data-id"); changeCount(id, -1); }));
+            document.querySelectorAll(".inc-card").forEach(btn => btn.addEventListener("click", (e) => { let id = btn.getAttribute("data-id"); changeCount(id, 1); }));
+        }
+        
+        let health = computeHealthPercent(displayOxygen);
+        let survivalText = getSurvivalDaysText(health);
+        document.getElementById("health-fill").style.width = health + "%";
+        document.getElementById("health-percent").innerHTML = health + "%";
+        document.getElementById("survival-days").innerHTML = survivalText;
+        
+        let selectedInfo = currentSelectedBioId ? (allSpecies.find(s=>s.id===currentSelectedBioId)?.emoji + " " + allSpecies.find(s=>s.id===currentSelectedBioId)?.name) : "❌ 未选中";
+        document.getElementById("selected-bio-name").innerHTML = selectedInfo || "❌ 未选中";
+        
+        document.querySelectorAll(".select-bio-btn").forEach(btn => {
+            let bid = btn.getAttribute("data-id");
+            if (currentSelectedBioId === bid) { btn.classList.add("active-select"); btn.innerText = "✅ 已选"; }
+            else { btn.classList.remove("active-select"); btn.innerText = "🔘 选择"; }
+        });
+        
+        const startBtn = document.getElementById("start-evaluate-btn");
+        if (isStableRunning) {
+            startBtn.classList.add("running");
+            startBtn.innerHTML = "⏳ 评估中 (2秒) ...";
+        } else {
+            startBtn.classList.remove("running");
+            startBtn.innerHTML = "▶ 开始评估生态 (2秒)";
+        }
+    }
+    
+    function changeCount(bioId, delta) {
+        if (isStableRunning) stopStableAndRevert();
+        let old = counts[bioId] || 0;
+        let newVal = Math.min(25, Math.max(0, old + delta));
+        counts[bioId] = newVal;
+        refreshUI();
+    }
+    
+    function stopStableAndRevert() {
+        if (stableInterval) clearInterval(stableInterval);
+        isStableRunning = false;
+        if (window._stableBackupOxygen !== undefined) {
+            displayOxygen = window._stableBackupOxygen;
+            displayCO2 = 100 - displayOxygen;
+            refreshUI();
+        }
+    }
+    
+    function startEvaluation() {
+        if (isStableRunning) stopStableAndRevert();
+        let totalCreatures = plants.reduce((s,p)=>s+counts[p.id],0) +
+                            (counts["appleSnail"]||0)+(counts["blackShrimp"]||0)+(counts["goldfish"]||0);
+        if (totalCreatures === 0) {
+            displayOxygen = 50;
+            displayCO2 = 50;
+            refreshUI();
+            return;
+        }
+        let equilibrium = computeEquilibriumO2();
+        targetOxygen = equilibrium;
+        window._stableBackupOxygen = displayOxygen;
+        let steps = 10;
+        let stepIdx = 0;
+        let startO2 = displayOxygen;
+        isStableRunning = true;
+        refreshUI();
+        if (stableInterval) clearInterval(stableInterval);
+        stableInterval = setInterval(() => {
+            stepIdx++;
+            if (stepIdx >= steps) {
+                displayOxygen = targetOxygen;
+                displayCO2 = 100 - targetOxygen;
+                clearInterval(stableInterval);
+                stableInterval = null;
+                isStableRunning = false;
+                refreshUI();
+                return;
+            }
+            let t = stepIdx / steps;
+            let newO2 = startO2 + (targetOxygen - startO2) * t;
+            displayOxygen = Math.min(100, Math.max(0, newO2));
+            displayCO2 = 100 - displayOxygen;
+            refreshUI();
+        }, 200);
+    }
+    
+    function renderLeftBioControls() {
+        const panel = document.getElementById("bio-list-container");
+        if (!panel) return;
+        panel.innerHTML = "";
+        allSpecies.forEach(sp => {
+            let div = document.createElement("div");
+            div.className = "bio-item";
+            div.innerHTML = `
+                <div class="bio-name"><span>${sp.emoji}</span><span>${sp.name}</span></div>
+                <div class="btn-group">
+                    <button class="quick-add" data-id="${sp.id}">➕</button>
+                    <button class="select-bio-btn" data-id="${sp.id}">🔘 选择</button>
+                </div>
+            `;
+            panel.appendChild(div);
+        });
+        document.querySelectorAll(".quick-add").forEach(btn => btn.addEventListener("click", (e) => { let id = btn.getAttribute("data-id"); changeCount(id, 1); }));
+        document.querySelectorAll(".select-bio-btn").forEach(btn => btn.addEventListener("click", (e) => { currentSelectedBioId = btn.getAttribute("data-id"); refreshUI(); showTip(`已选中 ${allSpecies.find(s=>s.id===currentSelectedBioId)?.emoji} ${allSpecies.find(s=>s.id===currentSelectedBioId)?.name}，点击水族箱添加`); }));
+    }
+    
+    function showTip(msg) {
+        let tankDiv = document.getElementById("aquarium-tank");
+        let tipSpan = document.createElement("div");
+        tipSpan.innerText = msg;
+        tipSpan.style.position = "absolute";
+        tipSpan.style.bottom = "55px";
+        tipSpan.style.left = "20px";
+        tipSpan.style.background = "#fffaec";
+        tipSpan.style.padding = "4px 14px";
+        tipSpan.style.borderRadius = "40px";
+        tipSpan.style.fontSize = "0.8rem";
+        tipSpan.style.border = "1px solid #ffaa66";
+        tipSpan.style.zIndex = "99";
+        tankDiv.style.position = "relative";
+        tankDiv.appendChild(tipSpan);
+        setTimeout(() => tipSpan.remove(), 2000);
+    }
+    
+    function setupEvents() {
+        document.getElementById("aquarium-tank")?.addEventListener("click", (e) => {
+            if (e.target.closest(".count-control")) return;
+            if (currentSelectedBioId) { changeCount(currentSelectedBioId, 1); showTip(`🐠 添加了 ${allSpecies.find(s=>s.id===currentSelectedBioId)?.emoji} ${allSpecies.find(s=>s.id===currentSelectedBioId)?.name}`); }
+            else showTip("🌿 请先在左侧点击【选择】任意生物");
+        });
+        document.getElementById("start-evaluate-btn")?.addEventListener("click", () => { startEvaluation(); });
+    }
+    
+    function init() {
+        counts = {};
+        allSpecies.forEach(sp => { counts[sp.id] = 0; });
+        displayOxygen = 50;
+        displayCO2 = 50;
+        currentSelectedBioId = null;
+        isStableRunning = false;
+        if (stableInterval) clearInterval(stableInterval);
+        stableInterval = null;
+        renderLeftBioControls();
+        setupEvents();
+        refreshUI();
+    }
+    init();
+</script>
+</body>
+</html>
